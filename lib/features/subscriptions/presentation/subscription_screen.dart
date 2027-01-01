@@ -85,6 +85,13 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
   @override
   void initState() {
     super.initState();
+    Future<void>.microtask(() {
+      if (!mounted) return;
+      final sub = ref.read(subscriptionProvider);
+      if (sub.productsById.isEmpty && !sub.isLoading) {
+        ref.read(subscriptionProvider.notifier).initialize();
+      }
+    });
     if (widget.delayCloseButton) {
       _showCloseButton = false;
       _closeDelayTimer = Timer(const Duration(seconds: 2), () {

@@ -150,11 +150,16 @@ class SubscriptionNotifier extends Notifier<SubscriptionState> {
 
   Future<bool> buyPlan(String planName) async {
     final productId = productIdForPlan(planName);
-    final product = state.productsById[productId];
+    var product = state.productsById[productId];
     if (product == null) {
+      await initialize();
+      product = state.productsById[productId];
+    }
+    if (product == null) {
+      final detail = state.error ?? state.statusMessage;
       state = state.copyWith(
-        error:
-            'Product "$productId" is not configured in ${Platform.isIOS ? "App Store Connect" : "Google Play Console"} yet.',
+        error: detail ??
+            'Product "$productId" not returned by ${Platform.isIOS ? "App Store Connect (check Paid Apps Agreement & allow ~30m propagation)" : "Google Play Console"}.',
       );
       return false;
     }
