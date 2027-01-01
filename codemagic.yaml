@@ -16,8 +16,13 @@ workflows:
         script: keychain initialize
       - name: Fetch or automatically create signing files
         script: |
+          if [ -z "$CERTIFICATE_PRIVATE_KEY" ]; then
+            echo "ERROR: CERTIFICATE_PRIVATE_KEY is not set in Codemagic Environment variables."
+            exit 1
+          fi
           app-store-connect fetch-signing-files "$BUNDLE_ID" \
             --type IOS_APP_STORE \
+            --certificate-key=@env:CERTIFICATE_PRIVATE_KEY \
             --create
       - name: Add certificates to keychain
         script: keychain add-certificates
