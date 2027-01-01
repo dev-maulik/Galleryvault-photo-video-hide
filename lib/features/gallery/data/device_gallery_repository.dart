@@ -40,7 +40,7 @@ class DeviceGalleryRepository {
     await _prefs.setStringList(_favouritesKey, current.toList());
   }
 
-  /// Fetches device albums (folders) sorted by asset count descending.
+  /// Fetches non-empty device albums (folders) with at least 1 asset.
   Future<List<AssetPathEntity>> fetchAlbums({
     RequestType type = RequestType.common,
   }) async {
@@ -53,7 +53,14 @@ class DeviceGalleryRepository {
         ],
       ),
     );
-    return paths;
+    final counts = await Future.wait(paths.map((p) => p.assetCountAsync));
+    final nonEmpty = <AssetPathEntity>[];
+    for (var i = 0; i < paths.length; i++) {
+      if (counts[i] > 0) {
+        nonEmpty.add(paths[i]);
+      }
+    }
+    return nonEmpty;
   }
 
   /// Fetches a paginated slice of assets from a given [album] or Recent.
