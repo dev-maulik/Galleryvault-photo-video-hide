@@ -71,6 +71,7 @@ class AuthNotifier extends Notifier<AuthState> {
   static const _calcDisguiseKey = 'calculator_disguise_enabled';
   static const _failedAttemptsKey = 'auth_failed_attempts';
   static const _lockoutUntilKey = 'auth_lockout_until_ms';
+  bool _suppressAutoLock = false;
 
   @override
   AuthState build() {
@@ -180,6 +181,20 @@ class AuthNotifier extends Notifier<AuthState> {
     );
     await _syncSecureFlag(true);
     return true;
+  }
+
+  Future<T> runWithoutAutoLock<T>(Future<T> Function() action) async {
+    _suppressAutoLock = true;
+    try {
+      return await action();
+    } finally {
+      _suppressAutoLock = false;
+    }
+  }
+
+  Future<void> lockIfBackgrounded() async {
+    if (_suppressAutoLock || !state.isUnlocked) return;
+    await lock();
   }
 
   Future<void> lock() async {

@@ -343,7 +343,9 @@ class _UnlockedVaultView extends ConsumerWidget {
                       await SubscriptionScreen.requirePro(context, ref);
                   if (!unlocked || !context.mounted) return;
                 }
-                final picked = await FilePicker.pickFiles();
+                final picked = await ref
+                    .read(authProvider.notifier)
+                    .runWithoutAutoLock(() => FilePicker.pickFiles());
                 if (picked.isEmpty) return;
                 final files = picked
                     .map((pf) => pf.path)

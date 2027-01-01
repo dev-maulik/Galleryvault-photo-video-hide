@@ -166,14 +166,28 @@ class VaultNotifier extends Notifier<VaultState> {
     await refresh();
   }
 
+  String? lastError;
+
   Future<bool> restoreItem(VaultMediaItem item) async {
+    lastError = null;
+    final authNotifier = ref.read(authProvider.notifier);
     final dek = ref.read(authProvider).activeDek;
-    if (dek == null) return false;
-    final ok = await ref
-        .read(vaultRepositoryProvider)
-        .restoreToDeviceGallery(item: item, dek: dek);
-    if (ok) await refresh();
-    return ok;
+    if (dek == null) {
+      lastError = 'Vault is locked. Unlock and try again.';
+      return false;
+    }
+    try {
+      final ok = await authNotifier.runWithoutAutoLock(
+        () => ref
+            .read(vaultRepositoryProvider)
+            .restoreToDeviceGallery(item: item, dek: dek),
+      );
+      if (ok) await refresh();
+      return ok;
+    } catch (e) {
+      lastError = e.toString();
+      return false;
+    }
   }
 
   Future<void> moveToTrash(VaultMediaItem item) async {

@@ -146,13 +146,16 @@ class _PrivateMediaViewerState extends ConsumerState<PrivateMediaViewer> {
               if (!ok || !context.mounted) return;
               final restored =
                   await ref.read(vaultProvider.notifier).restoreItem(item);
+              final err = ref.read(vaultProvider.notifier).lastError;
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
                       restored
                           ? 'Restored successfully'
-                          : 'Restore failed. Encrypted original preserved.',
+                          : (err != null
+                              ? 'Restore failed: $err'
+                              : 'Restore failed. Encrypted original preserved.'),
                     ),
                   ),
                 );

@@ -5,6 +5,7 @@ import '../../../../core/services/remote_config_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
+import '../../../authentication/presentation/auth_providers.dart';
 import '../../../gallery/data/device_gallery_repository.dart';
 import '../../../gallery/presentation/gallery_providers.dart';
 import '../../../gallery/presentation/widgets/media_thumbnail_tile.dart';
@@ -153,7 +154,11 @@ class _VaultImportSheetState extends ConsumerState<VaultImportSheet> {
       );
 
       if (removeOriginals && hiddenIds.isNotEmpty) {
-        await ref.read(deviceGalleryRepositoryProvider).deleteAssets(hiddenIds);
+        await ref.read(authProvider.notifier).runWithoutAutoLock(
+              () => ref
+                  .read(deviceGalleryRepositoryProvider)
+                  .deleteAssets(hiddenIds),
+            );
         await ref.read(galleryProvider.notifier).loadInitial();
       }
 

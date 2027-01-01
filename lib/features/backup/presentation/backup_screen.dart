@@ -123,7 +123,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                   onPressed: !auth.isUnlocked || auth.activeDek == null
                       ? null
                       : () async {
-                          final picked = await FilePicker.pickFiles();
+                          final picked = await ref
+                              .read(authProvider.notifier)
+                              .runWithoutAutoLock(
+                                () => FilePicker.pickFiles(),
+                              );
                           if (picked.isEmpty || picked.single.path == null) {
                             return;
                           }

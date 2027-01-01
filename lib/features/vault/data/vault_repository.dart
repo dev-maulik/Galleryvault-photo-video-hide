@@ -286,34 +286,72 @@ class VaultRepository {
     }
   }
 
-  /// Restores a vaulted photo/video back to Android MediaStore gallery,
+  /// Restores a vaulted photo/video back to device gallery (MediaStore / Photos),
   /// verifies restoration, and only then removes the vaulted copy.
   Future<bool> restoreToDeviceGallery({
     required VaultMediaItem item,
     required SecretKey dek,
   }) async {
-    final plainBytes = await decryptMediaBytes(item, dek);
+    var safeName = item.originalName.trim();
+    if (safeName.isEmpty) {
+      safeName = 'restored_${item.id}${_extensionForItem(item)}';
+    } else if (p.extension(safeName).isEmpty) {
+      safeName = '$safeName${_extensionForItem(item)}';
+    }
+
     if (item.mediaType == VaultMediaType.photo) {
-      await PhotoManager.editor.saveImage(
-        plainBytes,
-        filename: item.originalName,
-        title: item.originalName,
+      final ps = await PhotoManager.requestPermissionExtend(
+        requestOption: const PermissionRequestOption(
+          androidPermission: AndroidPermission(
+            type: RequestType.image,
+            mediaLocation: false,
+          ),
+        ),
       );
+      if (!ps.hasAccess) {
+        throw StateError('Photo library permission is required to restore.');
+      }
+      final tempFile = await decryptToTempFile(item, dek);
+      try {
+        await PhotoManager.editor.saveImageWithPath(
+          tempFile.path,
+          title: safeName,
+        );
+      } finally {
+        if (await tempFile.exists()) await tempFile.delete();
+      }
     } else if (item.mediaType == VaultMediaType.video) {
+      final ps = await PhotoManager.requestPermissionExtend(
+        requestOption: const PermissionRequestOption(
+          androidPermission: AndroidPermission(
+            type: RequestType.video,
+            mediaLocation: false,
+          ),
+        ),
+      );
+      if (!ps.hasAccess) {
+        throw StateError('Photo library permission is required to restore.');
+      }
       final tempFile = await decryptToTempFile(item, dek);
       try {
         await PhotoManager.editor.saveVideo(
           tempFile,
-          title: item.originalName,
+          title: safeName,
         );
       } finally {
         if (await tempFile.exists()) await tempFile.delete();
       }
     } else {
-      // Documents/audio restore to app Downloads or external directory
-      final extDir = await getExternalStorageDirectory();
-      if (extDir == null) return false;
-      final outFile = File(p.join(extDir.path, 'Restored_${item.originalName}'));
+      final plainBytes = await decryptMediaBytes(item, dek);
+      final baseDir = Platform.isIOS
+          ? await getApplicationDocumentsDirectory()
+          : (await getExternalStorageDirectory() ??
+              await getApplicationDocumentsDirectory());
+      final restoredDir = Directory(p.join(baseDir.path, 'Restored'));
+      if (!await restoredDir.exists()) {
+        await restoredDir.create(recursive: true);
+      }
+      final outFile = File(p.join(restoredDir.path, safeName));
       await outFile.writeAsBytes(plainBytes, flush: true);
       if (!await outFile.exists()) return false;
       await _permanentlyDeleteRecord(item);

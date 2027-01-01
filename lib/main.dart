@@ -48,17 +48,13 @@ class _HiddenBoxAppState extends ConsumerState<HiddenBoxApp> {
           ref.read(adServiceProvider).showAppOpenAdIfAvailable();
         }
       },
-      onInactive: () => _handleBackgroundLock(),
       onHide: () => _handleBackgroundLock(),
       onPause: () => _handleBackgroundLock(),
     );
   }
 
   void _handleBackgroundLock() {
-    final auth = ref.read(authProvider);
-    if (auth.isUnlocked) {
-      ref.read(authProvider.notifier).lock();
-    }
+    ref.read(authProvider.notifier).lockIfBackgrounded();
   }
 
   @override
