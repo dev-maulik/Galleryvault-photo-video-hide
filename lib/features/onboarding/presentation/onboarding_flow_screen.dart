@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/media_permission_service.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/services/preferences_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_button.dart';
@@ -111,8 +112,8 @@ class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen> {
                   onGrantMedia: () =>
                       ref.read(mediaPermissionProvider.notifier).request(),
                   onGrantNotifications: () => ref
-                      .read(mediaPermissionServiceProvider)
-                      .requestNotificationPermission(),
+                      .read(dailyNotificationsEnabledProvider.notifier)
+                      .setEnabled(true),
                 ),
                 _SecuritySetupSlide(
                   isPinConfigured: auth.config.isPinConfigured,

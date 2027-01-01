@@ -1,9 +1,12 @@
 package com.hiddenbox.galleryvault
 
+import android.app.AlarmManager
 import android.app.KeyguardManager
+import android.app.PendingIntent
 import android.app.WallpaperManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.view.WindowManager
@@ -12,6 +15,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.io.FileInputStream
+import java.util.Calendar
 import java.util.concurrent.Executors
 
 /**
@@ -146,9 +150,88 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(secure)
                     }
 
+                    "scheduleDailyNotifications" -> {
+                        scheduleDailyNotifications()
+                        result.success(true)
+                    }
+
+                    "cancelDailyNotifications" -> {
+                        cancelDailyNotifications()
+                        result.success(true)
+                    }
+
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private fun scheduleDailyNotifications() {
+        val alarmManager = getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        scheduleDailySlot(
+            alarmManager = alarmManager,
+            id = 1001,
+            hour = 10,
+            minute = 0,
+            title = "Protect Your Private Moments",
+            body = "Keep sensitive photos, videos, and documents locked safely in HiddenBox."
+        )
+        scheduleDailySlot(
+            alarmManager = alarmManager,
+            id = 1002,
+            hour = 20,
+            minute = 0,
+            title = "Daily Vault Check",
+            body = "Organize your gallery and hide private media with AES-256 encryption."
+        )
+    }
+
+    private fun scheduleDailySlot(
+        alarmManager: AlarmManager,
+        id: Int,
+        hour: Int,
+        minute: Int,
+        title: String,
+        body: String
+    ) {
+        val intent = Intent(applicationContext, DailyNotificationReceiver::class.java).apply {
+            putExtra(DailyNotificationReceiver.EXTRA_ID, id)
+            putExtra(DailyNotificationReceiver.EXTRA_TITLE, title)
+            putExtra(DailyNotificationReceiver.EXTRA_BODY, body)
+        }
+        val pending = PendingIntent.getBroadcast(
+            applicationContext,
+            id,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val cal = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, hour)
+            set(Calendar.MINUTE, minute)
+            set(Calendar.SECOND, 0)
+            if (timeInMillis <= System.currentTimeMillis()) {
+                add(Calendar.DAY_OF_YEAR, 1)
+            }
+        }
+        alarmManager.setInexactRepeating(
+            AlarmManager.RTC_WAKEUP,
+            cal.timeInMillis,
+            AlarmManager.INTERVAL_DAY,
+            pending
+        )
+    }
+
+    private fun cancelDailyNotifications() {
+        val alarmManager = getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        for (id in listOf(1001, 1002)) {
+            val intent = Intent(applicationContext, DailyNotificationReceiver::class.java)
+            val pending = PendingIntent.getBroadcast(
+                applicationContext,
+                id,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            alarmManager.cancel(pending)
+        }
     }
 
     override fun onDestroy() {

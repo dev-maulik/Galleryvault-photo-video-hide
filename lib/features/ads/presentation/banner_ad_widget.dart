@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import '../../../core/services/remote_config_service.dart';
 import '../../subscriptions/data/subscription_service.dart';
 import '../data/ad_service.dart';
 
@@ -53,9 +54,15 @@ class _BannerAdWidgetState extends ConsumerState<BannerAdWidget> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<RemoteConfigValues>(remoteConfigValuesProvider, (prev, next) {
+      if (next.adsEnabled && next.bannerAdsEnabled && _bannerAd == null) {
+        _loadAd();
+      }
+    });
+    final rc = ref.watch(remoteConfigValuesProvider);
     final isPro = ref.watch(subscriptionProvider).isPro;
     final ad = _bannerAd;
-    if (isPro || !_isLoaded || ad == null) {
+    if (isPro || !rc.adsEnabled || !rc.bannerAdsEnabled || !_isLoaded || ad == null) {
       return const SizedBox.shrink();
     }
     return SafeArea(

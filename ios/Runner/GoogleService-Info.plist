@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>API_KEY</key>
+	<string>AIzaSyAkZEaeW0-CXlWu6dSs6WltnTO4yum1AuA</string>
+	<key>GCM_SENDER_ID</key>
+	<string>541062515729</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.hiddenbox.galleryvault</string>
+	<key>PROJECT_ID</key>
+	<string>gallery-vault-2b178</string>
+	<key>STORAGE_BUCKET</key>
+	<string>gallery-vault-2b178.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:541062515729:ios:a5d0ce2fbd7ab5cb05f5b0</string>
+</dict>
+</plist>

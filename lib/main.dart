@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/constants/app_constants.dart';
 import 'core/routes/app_router.dart';
+import 'core/services/notification_service.dart';
 import 'core/services/preferences_service.dart';
 import 'core/services/remote_config_service.dart';
 import 'core/theme/app_theme.dart';
@@ -40,7 +41,9 @@ class _HiddenBoxAppState extends ConsumerState<HiddenBoxApp> {
     super.initState();
     Future<void>.microtask(() async {
       await ref.read(remoteConfigServiceProvider).initialize();
+      ref.read(remoteConfigValuesProvider.notifier).refresh();
       await ref.read(adServiceProvider).initialize();
+      await ref.read(notificationServiceProvider).syncScheduleOnLaunch();
     });
     _lifecycleListener = AppLifecycleListener(
       onResume: () {

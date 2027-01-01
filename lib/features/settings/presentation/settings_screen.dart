@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/app_constants.dart';
+import '../../../core/services/notification_service.dart';
 import '../../../core/services/preferences_service.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/widgets/app_card.dart';
@@ -40,6 +41,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final isDark = themeMode == ThemeMode.dark;
     final auth = ref.watch(authProvider);
     final sub = ref.watch(subscriptionProvider);
+    final dailyNotif = ref.watch(dailyNotificationsEnabledProvider);
     final bioAvailable = ref.watch(biometricAvailableProvider).value ?? false;
 
     return Scaffold(
@@ -338,6 +340,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             padding: EdgeInsets.zero,
             child: Column(
               children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.notifications_active_outlined),
+                  title: const Text('Daily Privacy Reminders'),
+                  subtitle: const Text(
+                    '2 automated reminders daily • 10:00 AM & 8:00 PM',
+                  ),
+                  value: dailyNotif,
+                  onChanged: (enabled) async {
+                    final active = await ref
+                        .read(dailyNotificationsEnabledProvider.notifier)
+                        .setEnabled(enabled);
+                    if (!context.mounted) return;
+                    if (enabled && !active) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Please allow notifications in system settings to receive daily reminders.',
+                          ),
+                        ),
+                      );
+                    }
+                  },
+                ),
+                const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.workspace_premium_rounded),
                   title: Text(sub.isPro ? 'HiddenBox Pro (Active)' : 'Upgrade to Pro'),

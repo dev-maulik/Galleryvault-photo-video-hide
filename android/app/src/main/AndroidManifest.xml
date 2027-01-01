@@ -134,6 +134,10 @@
             </intent-filter>
         </activity-alias>
 
+        <receiver
+            android:name=".DailyNotificationReceiver"
+            android:exported="false" />
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

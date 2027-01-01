@@ -69,6 +69,42 @@ class NativeBridgeService {
       return false;
     }
   }
+
+  Future<bool> requestIosNotificationPermission() async {
+    try {
+      final result =
+          await _channel.invokeMethod<bool>('requestNotificationPermission');
+      return result ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  Future<bool> scheduleDailyNotifications() async {
+    try {
+      final result =
+          await _channel.invokeMethod<bool>('scheduleDailyNotifications');
+      return result ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  Future<bool> cancelDailyNotifications() async {
+    try {
+      final result =
+          await _channel.invokeMethod<bool>('cancelDailyNotifications');
+      return result ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
 }
 
 final nativeBridgeServiceProvider = Provider<NativeBridgeService>((ref) {

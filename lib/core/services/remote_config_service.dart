@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Snapshot of Remote Config flags with safe offline defaults.
@@ -81,7 +82,8 @@ class RemoteConfigService {
       await rc.setConfigSettings(
         RemoteConfigSettings(
           fetchTimeout: const Duration(seconds: 8),
-          minimumFetchInterval: const Duration(hours: 6),
+          minimumFetchInterval:
+              kDebugMode ? Duration.zero : const Duration(hours: 1),
         ),
       );
       await rc.setDefaults(_defaults);
@@ -117,3 +119,19 @@ class RemoteConfigService {
 final remoteConfigServiceProvider = Provider<RemoteConfigService>((ref) {
   return RemoteConfigService();
 });
+
+/// Reactive Remote Config snapshot so UI widgets (like ads) update once
+/// Firebase Remote Config finishes fetching after startup.
+class RemoteConfigValuesNotifier extends Notifier<RemoteConfigValues> {
+  @override
+  RemoteConfigValues build() => ref.read(remoteConfigServiceProvider).values;
+
+  void refresh() {
+    state = ref.read(remoteConfigServiceProvider).values;
+  }
+}
+
+final remoteConfigValuesProvider =
+    NotifierProvider<RemoteConfigValuesNotifier, RemoteConfigValues>(
+  RemoteConfigValuesNotifier.new,
+);
