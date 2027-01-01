@@ -6,6 +6,8 @@ workflows:
     integrations:
       app_store_connect: My Apple Key
     environment:
+      groups:
+        - ios-testflight
       vars:
         BUNDLE_ID: "com.hiddenbox.galleryvault"
       flutter: default
