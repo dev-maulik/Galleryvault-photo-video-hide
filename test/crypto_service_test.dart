@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,5 +58,38 @@ void main() {
       () => crypto.unwrapKey(wrapped, wrongKek),
       throwsA(isA<SecretBoxAuthenticationError>()),
     );
+  });
+
+  test('Chunked encryptFile & decryptFileToFile roundtrip and legacy v1 compat',
+      () async {
+    final tmpDir = await Directory.systemTemp.createTemp('hb_crypto_test_');
+    try {
+      final key = await crypto.generateDataKey();
+      final source = File('${tmpDir.path}/sample_video.mp4');
+      final encrypted = File('${tmpDir.path}/sample.enc');
+      final decrypted = File('${tmpDir.path}/sample_out.mp4');
+
+      // 250 KB payload split across multiple 64 KB chunks
+      final original = Uint8List.fromList(
+        List<int>.generate(250 * 1024, (i) => i % 251),
+      );
+      await source.writeAsBytes(original, flush: true);
+
+      await crypto.encryptFile(source, encrypted, key, chunkSize: 64 * 1024);
+      await crypto.decryptFileToFile(encrypted, decrypted, key);
+
+      expect(await decrypted.readAsBytes(), equals(original));
+      expect(await crypto.decryptFileToBytes(encrypted, key), equals(original));
+
+      // Legacy v1 single-block file still decrypts via decryptFileToFile
+      final legacyEnc = File('${tmpDir.path}/legacy.enc');
+      final legacyOut = File('${tmpDir.path}/legacy_out.mp4');
+      final v1Bytes = await crypto.encryptBytes(original, key);
+      await legacyEnc.writeAsBytes(v1Bytes, flush: true);
+      await crypto.decryptFileToFile(legacyEnc, legacyOut, key);
+      expect(await legacyOut.readAsBytes(), equals(original));
+    } finally {
+      await tmpDir.delete(recursive: true);
+    }
   });
 }

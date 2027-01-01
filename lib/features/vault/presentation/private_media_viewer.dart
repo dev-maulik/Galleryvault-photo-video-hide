@@ -47,11 +47,23 @@ class _PrivateMediaViewerState extends ConsumerState<PrivateMediaViewer> {
       });
       return;
     }
-    try {
-      final repo = ref.read(vaultRepositoryProvider);
-      if (widget.item.mediaType == VaultMediaType.video) {
-        final tempFile = await repo.decryptToTempFile(widget.item, dek);
+    final repo = ref.read(vaultRepositoryProvider);
+    if (widget.item.mediaType == VaultMediaType.video) {
+      final File tempFile;
+      try {
+        tempFile = await repo.decryptToTempFile(widget.item, dek);
         _tempVideoFile = tempFile;
+      } catch (e) {
+        if (mounted) {
+          setState(() {
+            _loading = false;
+            _error = 'Decryption failed or integrity check failed: $e';
+          });
+        }
+        return;
+      }
+
+      try {
         final controller = VideoPlayerController.file(tempFile);
         await controller.initialize();
         await controller.play();
@@ -66,14 +78,24 @@ class _PrivateMediaViewerState extends ConsumerState<PrivateMediaViewer> {
           _videoController = controller;
           _loading = false;
         });
-      } else {
-        final bytes = await repo.decryptMediaBytes(widget.item, dek);
-        if (!mounted) return;
-        setState(() {
-          _bytes = bytes;
-          _loading = false;
-        });
+      } catch (e) {
+        if (mounted) {
+          setState(() {
+            _loading = false;
+            _error = 'Video playback failed ($e). You can still restore this video to your gallery.';
+          });
+        }
       }
+      return;
+    }
+
+    try {
+      final bytes = await repo.decryptMediaBytes(widget.item, dek);
+      if (!mounted) return;
+      setState(() {
+        _bytes = bytes;
+        _loading = false;
+      });
     } catch (e) {
       if (mounted) {
         setState(() {

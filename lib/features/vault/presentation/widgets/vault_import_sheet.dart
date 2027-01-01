@@ -24,6 +24,8 @@ class VaultImportSheet extends ConsumerStatefulWidget {
 class _VaultImportSheetState extends ConsumerState<VaultImportSheet> {
   final Set<String> _selectedIds = {};
   bool _isEncrypting = false;
+  int _completedCount = 0;
+  int _totalCount = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +93,7 @@ class _VaultImportSheetState extends ConsumerState<VaultImportSheet> {
               padding: const EdgeInsets.all(16),
               child: AppPrimaryButton(
                 label: _isEncrypting
-                    ? 'Encrypting...'
+                    ? 'Encrypting $_completedCount / $_totalCount...'
                     : 'Hide ${_selectedIds.length} Item(s)',
                 icon: Icons.enhanced_encryption_rounded,
                 isLoading: _isEncrypting,
@@ -113,13 +115,27 @@ class _VaultImportSheetState extends ConsumerState<VaultImportSheet> {
       final unlocked = await SubscriptionScreen.requirePro(context, ref);
       if (!unlocked || !mounted) return;
     }
-    setState(() => _isEncrypting = true);
+    setState(() {
+      _isEncrypting = true;
+      _completedCount = 0;
+      _totalCount = _selectedIds.length;
+    });
     try {
       final selectedAssets =
           allAssets.where((a) => _selectedIds.contains(a.id)).toList();
       final hiddenIds = await ref
           .read(vaultProvider.notifier)
-          .hideDeviceAssets(selectedAssets);
+          .hideDeviceAssets(
+            selectedAssets,
+            onProgress: (completed, total) {
+              if (mounted) {
+                setState(() {
+                  _completedCount = completed;
+                  _totalCount = total;
+                });
+              }
+            },
+          );
 
       if (!mounted) return;
       setState(() => _isEncrypting = false);

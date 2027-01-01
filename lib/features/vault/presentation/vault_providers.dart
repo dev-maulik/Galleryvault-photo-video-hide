@@ -126,6 +126,7 @@ class VaultNotifier extends Notifier<VaultState> {
   Future<List<String>> hideDeviceAssets(
     List<AssetEntity> assets, {
     String? albumId,
+    void Function(int completed, int total)? onProgress,
   }) async {
     final auth = ref.read(authProvider);
     final dek = auth.activeDek;
@@ -133,7 +134,8 @@ class VaultNotifier extends Notifier<VaultState> {
 
     final repo = ref.read(vaultRepositoryProvider);
     final hiddenAssetIds = <String>[];
-    for (final asset in assets) {
+    for (var i = 0; i < assets.length; i++) {
+      final asset = assets[i];
       await repo.hideDeviceAsset(
         asset: asset,
         scope: auth.activeScope,
@@ -141,6 +143,7 @@ class VaultNotifier extends Notifier<VaultState> {
         albumId: albumId ?? state.selectedAlbumId,
       );
       hiddenAssetIds.add(asset.id);
+      onProgress?.call(i + 1, assets.length);
     }
     await refresh();
     return hiddenAssetIds;

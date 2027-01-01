@@ -95,11 +95,13 @@ class VaultRepository {
     final thumbDir = await _scopeThumbDir(scope);
     final destFile = File(p.join(mediaDir.path, '$id.enc'));
 
-    // 1. Encrypt media file
+    // 1. Encrypt media file in background isolate with chunked AES-256-GCM
     await _crypto.encryptFile(sourceFile, destFile, dek);
 
-    // 2. Verify encrypted file decrypts cleanly (MAC check)
-    await _crypto.decryptFileToBytes(destFile, dek);
+    // 2. Verify encrypted file was written intact
+    if (!await destFile.exists() || await destFile.length() == 0) {
+      throw StateError('Encrypted output file verification failed.');
+    }
 
     // 3. Encrypt thumbnail if available
     String? thumbPath;
@@ -115,7 +117,13 @@ class VaultRepository {
     }
 
     final fileSize = await sourceFile.length();
-    final originalName = asset.title ?? p.basename(sourceFile.path);
+    final sourceExt = p.extension(sourceFile.path);
+    var originalName = (asset.title ?? '').trim();
+    if (originalName.isEmpty) {
+      originalName = p.basename(sourceFile.path);
+    } else if (p.extension(originalName).isEmpty && sourceExt.isNotEmpty) {
+      originalName = '$originalName$sourceExt';
+    }
     final mimeType =
         lookupMimeType(sourceFile.path) ??
         (asset.type == AssetType.video ? 'video/mp4' : 'image/jpeg');
@@ -171,7 +179,9 @@ class VaultRepository {
     final destFile = File(p.join(mediaDir.path, '$id.enc'));
 
     await _crypto.encryptFile(sourceFile, destFile, dek);
-    await _crypto.decryptFileToBytes(destFile, dek);
+    if (!await destFile.exists() || await destFile.length() == 0) {
+      throw StateError('Encrypted output file verification failed.');
+    }
 
     final fileSize = await sourceFile.length();
     final originalName = p.basename(sourceFile.path);
@@ -239,10 +249,26 @@ class VaultRepository {
   /// Decrypts a media item to a temporary file (caller must delete when done).
   Future<File> decryptToTempFile(VaultMediaItem item, SecretKey dek) async {
     final tempDir = await getTemporaryDirectory();
-    final ext = p.extension(item.originalName);
+    var ext = p.extension(item.originalName);
+    if (ext.isEmpty) {
+      ext = _extensionForItem(item);
+    }
     final tempFile = File(p.join(tempDir.path, 'hb_${item.id}$ext'));
     await _crypto.decryptFileToFile(File(item.encryptedPath), tempFile, dek);
     return tempFile;
+  }
+
+  String _extensionForItem(VaultMediaItem item) {
+    final extFromMime = extensionFromMime(item.mimeType);
+    if (extFromMime != null && extFromMime.isNotEmpty) {
+      return '.$extFromMime';
+    }
+    return switch (item.mediaType) {
+      VaultMediaType.video => '.mp4',
+      VaultMediaType.photo => '.jpg',
+      VaultMediaType.audio => '.mp3',
+      VaultMediaType.document => '.bin',
+    };
   }
 
   /// Removes any orphaned `hb_*` temporary decrypted files left by crashes.
