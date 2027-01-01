@@ -87,19 +87,25 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                         try {
                             val pm = applicationContext.packageManager
+                            // Enable the target alias FIRST so the launcher never sees zero active entry points
+                            val targetComponent = ComponentName(
+                                applicationContext,
+                                "$packageName.$aliasName"
+                            )
+                            pm.setComponentEnabledSetting(
+                                targetComponent,
+                                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                                PackageManager.DONT_KILL_APP
+                            )
                             for (alias in ALIASES) {
+                                if (alias == aliasName) continue
                                 val componentName = ComponentName(
                                     applicationContext,
                                     "$packageName.$alias"
                                 )
-                                val newState = if (alias == aliasName) {
-                                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                                } else {
-                                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                                }
                                 pm.setComponentEnabledSetting(
                                     componentName,
-                                    newState,
+                                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                                     PackageManager.DONT_KILL_APP
                                 )
                             }

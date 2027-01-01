@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/services/native_bridge_service.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../subscriptions/presentation/subscription_screen.dart';
 
 class AppIconOption {
   const AppIconOption({
@@ -85,6 +86,10 @@ class _AppIconScreenState extends ConsumerState<AppIconScreen> {
   }
 
   Future<void> _select(String alias) async {
+    if (alias != 'DefaultAlias') {
+      final isPro = await SubscriptionScreen.requirePro(context, ref);
+      if (!isPro || !mounted) return;
+    }
     final ok = await ref.read(nativeBridgeServiceProvider).setAppIcon(alias);
     if (!mounted) return;
     if (ok) {
@@ -92,7 +97,15 @@ class _AppIconScreenState extends ConsumerState<AppIconScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Launcher icon updated. Some Android launchers may take a few seconds to refresh.',
+            'App icon updated. Some launchers may take a few seconds to refresh.',
+          ),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Could not switch app icon on this device.',
           ),
         ),
       );
@@ -111,7 +124,7 @@ class _AppIconScreenState extends ConsumerState<AppIconScreen> {
               children: [
                 AppCard(
                   child: Text(
-                    'Choose an alternate launcher name & icon. Launcher behavior varies across Android OEMs; you can always restore Original HiddenBox here.',
+                    'Choose an alternate launcher name & icon to disguise HiddenBox. You can always restore Original HiddenBox here.',
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),

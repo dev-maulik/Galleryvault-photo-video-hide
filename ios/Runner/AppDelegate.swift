@@ -48,9 +48,21 @@ import UIKit
         case "setWallpaper":
           result(false)
         case "setAppIcon":
-          result(false)
+          let aliasName = (call.arguments as? [String: Any])?["aliasName"] as? String ?? "DefaultAlias"
+          DispatchQueue.main.async {
+            guard UIApplication.shared.supportsAlternateIcons else {
+              result(false)
+              return
+            }
+            let target: String? = (aliasName == "DefaultAlias") ? nil : aliasName
+            UIApplication.shared.setAlternateIconName(target) { error in
+              result(error == nil)
+            }
+          }
         case "getActiveAppIcon":
-          result("DefaultAlias")
+          DispatchQueue.main.async {
+            result(UIApplication.shared.alternateIconName ?? "DefaultAlias")
+          }
         default:
           result(FlutterMethodNotImplemented)
         }

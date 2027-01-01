@@ -17,6 +17,19 @@ class SubscriptionScreen extends ConsumerStatefulWidget {
   /// Delays the close button by 2 seconds when presented right after onboarding.
   final bool delayCloseButton;
 
+  /// Opens the purchase screen when the user is not yet Pro.
+  /// Returns true if the user is Pro (already unlocked or just purchased).
+  static Future<bool> requirePro(BuildContext context, WidgetRef ref) async {
+    if (ref.read(subscriptionProvider).isPro) return true;
+    await Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => const SubscriptionScreen(),
+      ),
+    );
+    return ref.read(subscriptionProvider).isPro;
+  }
+
   @override
   ConsumerState<SubscriptionScreen> createState() => _SubscriptionScreenState();
 }

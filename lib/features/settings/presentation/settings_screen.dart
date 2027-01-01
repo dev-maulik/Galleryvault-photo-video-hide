@@ -113,41 +113,80 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const Divider(height: 1),
                 SwitchListTile(
                   secondary: const Icon(Icons.calculate_outlined),
-                  title: const Text('Calculator Disguise Mode'),
+                  title: Row(
+                    children: [
+                      const Flexible(child: Text('Calculator Disguise Mode')),
+                      if (!sub.isPro) ...[
+                        const SizedBox(width: 8),
+                        const _ProBadge(),
+                      ],
+                    ],
+                  ),
                   subtitle: const Text(
                     'Show working calculator; enter secret PIN + "=" to unlock',
                   ),
                   value: auth.calculatorDisguiseEnabled,
-                  onChanged: (val) => ref
-                      .read(authProvider.notifier)
-                      .setCalculatorDisguise(val),
+                  onChanged: (val) async {
+                    if (val) {
+                      final isPro =
+                          await SubscriptionScreen.requirePro(context, ref);
+                      if (!isPro || !context.mounted) return;
+                    }
+                    await ref
+                        .read(authProvider.notifier)
+                        .setCalculatorDisguise(val);
+                  },
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.theater_comedy_outlined),
-                  title: const Text('Decoy Vault PIN'),
+                  title: Row(
+                    children: [
+                      const Flexible(child: Text('Decoy Vault PIN')),
+                      if (!sub.isPro) ...[
+                        const SizedBox(width: 8),
+                        const _ProBadge(),
+                      ],
+                    ],
+                  ),
                   subtitle: Text(
                     auth.config.hasDecoyPin
                         ? 'Configured (separate scope & media)'
                         : 'Optional separate vault for plausible deniability',
                   ),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => _showDecoyPinDialog(context),
+                  onTap: () async {
+                    final isPro =
+                        await SubscriptionScreen.requirePro(context, ref);
+                    if (!isPro || !context.mounted) return;
+                    await _showDecoyPinDialog(context);
+                  },
                 ),
-                if (!Platform.isIOS) ...[
-                  const Divider(height: 1),
-                  ListTile(
-                    leading: const Icon(Icons.apps_rounded),
-                    title: const Text('App Icon Disguise'),
-                    subtitle: const Text('Switch launcher icon & label'),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => Navigator.of(context).push(
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.apps_rounded),
+                  title: Row(
+                    children: [
+                      const Flexible(child: Text('App Icon Disguise')),
+                      if (!sub.isPro) ...[
+                        const SizedBox(width: 8),
+                        const _ProBadge(),
+                      ],
+                    ],
+                  ),
+                  subtitle: const Text('Switch launcher icon & disguise'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () async {
+                    final isPro =
+                        await SubscriptionScreen.requirePro(context, ref);
+                    if (!isPro || !context.mounted) return;
+                    Navigator.of(context).push(
                       MaterialPageRoute<void>(
                         builder: (_) => const AppIconScreen(),
                       ),
-                    ),
-                  ),
-                ],
+                    );
+                  },
+                ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.security_rounded),
@@ -236,12 +275,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.backup_outlined),
-                  title: const Text('Encrypted Backup & Restore'),
+                  title: Row(
+                    children: [
+                      const Flexible(
+                          child: Text('Encrypted Backup & Restore')),
+                      if (!sub.isPro) ...[
+                        const SizedBox(width: 8),
+                        const _ProBadge(),
+                      ],
+                    ],
+                  ),
                   subtitle: const Text('Local .hiddenbox AES-256-GCM archives'),
                   trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const BackupScreen()),
-                  ),
+                  onTap: () async {
+                    final isPro =
+                        await SubscriptionScreen.requirePro(context, ref);
+                    if (!isPro || !context.mounted) return;
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const BackupScreen(),
+                      ),
+                    );
+                  },
                 ),
                 const Divider(height: 1),
                 ListTile(
@@ -486,6 +541,29 @@ class _SectionHeader extends StatelessWidget {
         title,
         style: theme.textTheme.labelLarge?.copyWith(
           color: theme.colorScheme.primary,
+        ),
+      ),
+    );
+  }
+}
+
+class _ProBadge extends StatelessWidget {
+  const _ProBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        'PRO',
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          color: Theme.of(context).colorScheme.primary,
         ),
       ),
     );

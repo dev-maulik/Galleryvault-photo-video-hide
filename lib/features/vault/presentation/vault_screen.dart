@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/services/remote_config_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_dialogs.dart';
@@ -14,6 +15,8 @@ import '../../authentication/presentation/pin_lock_screen.dart';
 import '../../calculator_disguise/presentation/calculator_disguise_screen.dart';
 import '../../intruder_detection/data/intruder_service.dart';
 import '../../intruder_detection/presentation/security_logs_screen.dart';
+import '../../subscriptions/data/subscription_service.dart';
+import '../../subscriptions/presentation/subscription_screen.dart';
 import '../../trash/presentation/trash_screen.dart';
 import '../data/vault_repository.dart';
 import '../domain/vault_models.dart';
@@ -329,6 +332,17 @@ class _UnlockedVaultView extends ConsumerWidget {
               subtitle: const Text('PDF, DOCX, XLSX, TXT, MP3, or any file'),
               onTap: () async {
                 Navigator.of(context).pop();
+                final isPro = ref.read(subscriptionProvider).isPro;
+                final limitMb = ref
+                    .read(remoteConfigServiceProvider)
+                    .values
+                    .freeVaultLimitMb;
+                final totalBytes = ref.read(vaultProvider).totalBytes;
+                if (!isPro && totalBytes >= limitMb * 1024 * 1024) {
+                  final unlocked =
+                      await SubscriptionScreen.requirePro(context, ref);
+                  if (!unlocked || !context.mounted) return;
+                }
                 final picked = await FilePicker.pickFiles();
                 if (picked.isEmpty) return;
                 final files = picked

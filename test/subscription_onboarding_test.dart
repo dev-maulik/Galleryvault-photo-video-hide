@@ -7,6 +7,7 @@ import 'package:gallery_vault_hiddenbox/features/authentication/presentation/aut
 import 'package:gallery_vault_hiddenbox/features/authentication/presentation/pin_lock_screen.dart';
 import 'package:gallery_vault_hiddenbox/features/gallery/presentation/gallery_providers.dart';
 import 'package:gallery_vault_hiddenbox/features/onboarding/presentation/onboarding_flow_screen.dart';
+import 'package:gallery_vault_hiddenbox/features/settings/presentation/settings_screen.dart';
 import 'package:gallery_vault_hiddenbox/features/subscriptions/data/subscription_service.dart';
 import 'package:gallery_vault_hiddenbox/features/subscriptions/presentation/subscription_screen.dart';
 import 'package:gallery_vault_hiddenbox/main.dart';
@@ -97,6 +98,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(prefs.getBool('onboarding_completed'), isTrue);
+  });
+
+  testWidgets(
+      'Tapping Pro feature in Settings when not Pro opens SubscriptionScreen',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          authProvider.overrideWith(_TestAuthNotifier.new),
+          subscriptionProvider.overrideWith(_TestSubscriptionNotifier.new),
+          biometricAvailableProvider.overrideWith((ref) async => false),
+        ],
+        child: const _TestMaterialApp(
+          child: SettingsScreen(),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('App Icon Disguise'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SubscriptionScreen), findsOneWidget);
+    expect(find.text('Unlock Lifetime'), findsOneWidget);
   });
 }
 

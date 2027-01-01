@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:photo_manager/photo_manager.dart';
+import '../../../../core/services/remote_config_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_dialogs.dart';
 import '../../../gallery/data/device_gallery_repository.dart';
 import '../../../gallery/presentation/gallery_providers.dart';
 import '../../../gallery/presentation/widgets/media_thumbnail_tile.dart';
+import '../../../subscriptions/data/subscription_service.dart';
+import '../../../subscriptions/presentation/subscription_screen.dart';
 import '../vault_providers.dart';
 
 /// Multi-select device media picker that encrypts selected items into the vault,
@@ -102,6 +105,14 @@ class _VaultImportSheetState extends ConsumerState<VaultImportSheet> {
   }
 
   Future<void> _hideSelected(List<AssetEntity> allAssets) async {
+    final isPro = ref.read(subscriptionProvider).isPro;
+    final limitMb =
+        ref.read(remoteConfigServiceProvider).values.freeVaultLimitMb;
+    final totalBytes = ref.read(vaultProvider).totalBytes;
+    if (!isPro && totalBytes >= limitMb * 1024 * 1024) {
+      final unlocked = await SubscriptionScreen.requirePro(context, ref);
+      if (!unlocked || !mounted) return;
+    }
     setState(() => _isEncrypting = true);
     try {
       final selectedAssets =

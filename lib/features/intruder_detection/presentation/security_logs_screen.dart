@@ -8,6 +8,7 @@ import '../../../core/widgets/app_empty_state.dart';
 import '../../../core/widgets/app_loading_state.dart';
 import '../../vault/data/vault_repository.dart';
 import '../../vault/domain/vault_models.dart';
+import '../../subscriptions/presentation/subscription_screen.dart';
 import '../data/intruder_service.dart';
 
 /// Displays failed PIN attempt logs and optional opt-in intruder photos.
@@ -78,6 +79,11 @@ class _SecurityLogsScreenState extends ConsumerState<SecurityLogsScreen> {
                 ),
                 value: _intruderEnabled,
                 onChanged: (val) async {
+                  if (val) {
+                    final isPro =
+                        await SubscriptionScreen.requirePro(context, ref);
+                    if (!isPro || !context.mounted) return;
+                  }
                   final ok = await ref
                       .read(intruderServiceProvider)
                       .setEnabled(val);
