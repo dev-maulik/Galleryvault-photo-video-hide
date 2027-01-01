@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../firebase_options.dart';
 
 /// Snapshot of Remote Config flags with safe offline defaults.
 /// Never contains PINs, encryption keys, or private media metadata.
@@ -52,6 +53,18 @@ class RemoteConfigService {
   RemoteConfigValues _values = const RemoteConfigValues();
   RemoteConfigValues get values => _values;
 
+  String? _lastError;
+  String? get lastError => _lastError;
+
+  RemoteConfigFetchStatus _lastFetchStatus = RemoteConfigFetchStatus.noFetchYet;
+  RemoteConfigFetchStatus get lastFetchStatus => _lastFetchStatus;
+
+  DateTime? _lastFetchTime;
+  DateTime? get lastFetchTime => _lastFetchTime;
+
+  ValueSource _valueSource = ValueSource.valueStatic;
+  ValueSource get valueSource => _valueSource;
+
   static const Map<String, Object> _defaults = {
     'ads_enabled': false,
     'banner_ads_enabled': false,
@@ -74,20 +87,37 @@ class RemoteConfigService {
   };
 
   Future<void> initialize() async {
+    await _fetchInternal(forceImmediate: false);
+  }
+
+  /// Forces an immediate Remote Config fetch bypassing the cache interval.
+  Future<void> forceRefresh() async {
+    await _fetchInternal(forceImmediate: true);
+  }
+
+  Future<void> _fetchInternal({required bool forceImmediate}) async {
     try {
       if (Firebase.apps.isEmpty) {
-        await Firebase.initializeApp();
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        );
       }
       final rc = FirebaseRemoteConfig.instance;
       await rc.setConfigSettings(
         RemoteConfigSettings(
-          fetchTimeout: const Duration(seconds: 8),
-          minimumFetchInterval:
-              kDebugMode ? Duration.zero : const Duration(hours: 1),
+          fetchTimeout: const Duration(seconds: 15),
+          minimumFetchInterval: (kDebugMode || forceImmediate)
+              ? Duration.zero
+              : const Duration(minutes: 5),
         ),
       );
       await rc.setDefaults(_defaults);
       await rc.fetchAndActivate();
+
+      _lastError = null;
+      _lastFetchStatus = rc.lastFetchStatus;
+      _lastFetchTime = rc.lastFetchTime;
+      _valueSource = rc.getValue('ads_enabled').source;
 
       _values = RemoteConfigValues(
         adsEnabled: rc.getBool('ads_enabled'),
@@ -109,8 +139,9 @@ class RemoteConfigService {
         admobRewardedUnitId: rc.getString('admob_rewarded_unit_id'),
         admobAppOpenUnitId: rc.getString('admob_app_open_unit_id'),
       );
-    } catch (_) {
-      // Offline or google-services.json not yet added: keep safe defaults.
+    } catch (e) {
+      // Offline or unsupported platform: keep safe defaults and record error.
+      _lastError = e.toString();
       _values = const RemoteConfigValues();
     }
   }

@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/services/notification_service.dart';
 import '../../../core/services/preferences_service.dart';
+import '../../../core/services/remote_config_service.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../app_icon/presentation/app_icon_screen.dart';
@@ -414,10 +415,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   },
                 ),
                 const Divider(height: 1),
-                const ListTile(
-                  leading: Icon(Icons.info_outline_rounded),
-                  title: Text(AppConstants.appName),
-                  subtitle: Text('Version ${AppConstants.appVersion}'),
+                ListTile(
+                  leading: const Icon(Icons.info_outline_rounded),
+                  title: const Text(AppConstants.appName),
+                  subtitle: const Text(
+                    'Version ${AppConstants.appVersion} • Tap for config status',
+                  ),
+                  onTap: () => _showRemoteConfigStatusDialog(context),
                 ),
               ],
             ),
@@ -551,6 +555,54 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         const SnackBar(content: Text('Decoy Vault PIN configured')),
       );
     }
+  }
+
+  Future<void> _showRemoteConfigStatusDialog(BuildContext context) async {
+    var refreshing = false;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          final rc = ref.read(remoteConfigServiceProvider);
+          final vals = rc.values;
+          final err = rc.lastError;
+          return AlertDialog(
+            title: const Text('App & Remote Config'),
+            content: SingleChildScrollView(
+              child: Text(
+                'App Version: ${AppConstants.appVersion}\n'
+                'Fetch Status: ${rc.lastFetchStatus.name}\n'
+                'Value Source: ${rc.valueSource.name}\n'
+                'Last Fetch: ${rc.lastFetchTime?.toLocal() ?? "Never"}\n'
+                'ads_enabled: ${vals.adsEnabled}\n'
+                'free_vault_limit_mb: ${vals.freeVaultLimitMb}\n'
+                'pro_features_enabled: ${vals.proFeaturesEnabled}'
+                '${err != null ? "\n\nError: $err" : ""}',
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: refreshing
+                    ? null
+                    : () async {
+                        setDialogState(() => refreshing = true);
+                        await rc.forceRefresh();
+                        ref.read(remoteConfigValuesProvider.notifier).refresh();
+                        if (ctx.mounted) {
+                          setDialogState(() => refreshing = false);
+                        }
+                      },
+                child: Text(refreshing ? 'Syncing...' : 'Sync Now'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: const Text('Close'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 }
 
