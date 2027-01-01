@@ -1,0 +1,130 @@
+{
+  "parameters": {
+    "ads_enabled": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "description": "Master switch to enable or disable all ads",
+      "valueType": "BOOLEAN"
+    },
+    "banner_ads_enabled": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "description": "Enable banner ads on non-sensitive screens",
+      "valueType": "BOOLEAN"
+    },
+    "interstitial_ads_enabled": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "description": "Enable interstitial ads on non-sensitive navigation transitions",
+      "valueType": "BOOLEAN"
+    },
+    "app_open_ads_enabled": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "description": "Enable app open ads",
+      "valueType": "BOOLEAN"
+    },
+    "rewarded_ads_enabled": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "description": "Enable optional rewarded ads",
+      "valueType": "BOOLEAN"
+    },
+    "maintenance_mode": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "description": "Show maintenance notice when true",
+      "valueType": "BOOLEAN"
+    },
+    "minimum_app_version": {
+      "defaultValue": {
+        "value": "1.0.0"
+      },
+      "description": "Minimum supported app version string",
+      "valueType": "STRING"
+    },
+    "force_update": {
+      "defaultValue": {
+        "value": "false"
+      },
+      "description": "Require users below minimum_app_version to update",
+      "valueType": "BOOLEAN"
+    },
+    "free_vault_limit_mb": {
+      "defaultValue": {
+        "value": "500"
+      },
+      "description": "Free tier private vault storage limit in MB",
+      "valueType": "NUMBER"
+    },
+    "pro_features_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Enable Pro feature availability",
+      "valueType": "BOOLEAN"
+    },
+    "calculator_mode_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Enable Calculator Disguise mode",
+      "valueType": "BOOLEAN"
+    },
+    "intruder_detection_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Enable opt-in intruder detection",
+      "valueType": "BOOLEAN"
+    },
+    "backup_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Enable local encrypted backup & restore",
+      "valueType": "BOOLEAN"
+    },
+    "subscription_screen_enabled": {
+      "defaultValue": {
+        "value": "true"
+      },
+      "description": "Show subscription upgrade screen",
+      "valueType": "BOOLEAN"
+    },
+    "admob_banner_unit_id": {
+      "defaultValue": {
+        "value": "ca-app-pub-3940256099942544/6300978111"
+      },
+      "description": "Android AdMob Banner Ad Unit ID (Google test ID by default)",
+      "valueType": "STRING"
+    },
+    "admob_interstitial_unit_id": {
+      "defaultValue": {
+        "value": "ca-app-pub-3940256099942544/1033173712"
+      },
+      "description": "Android AdMob Interstitial Ad Unit ID (Google test ID by default)",
+      "valueType": "STRING"
+    },
+    "admob_rewarded_unit_id": {
+      "defaultValue": {
+        "value": "ca-app-pub-3940256099942544/5224354917"
+      },
+      "description": "Android AdMob Rewarded Ad Unit ID (Google test ID by default)",
+      "valueType": "STRING"
+    },
+    "admob_app_open_unit_id": {
+      "defaultValue": {
+        "value": "ca-app-pub-3940256099942544/9257395921"
+      },
+      "description": "Android AdMob App Open Ad Unit ID (Google test ID by default)",
+      "valueType": "STRING"
+    }
+  }
+}

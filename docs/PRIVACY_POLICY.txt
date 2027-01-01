@@ -1,0 +1,44 @@
+PRIVACY POLICY — GALLERY VAULT: HIDDENBOX
+Effective Date: December 17, 2026
+
+Gallery Vault: HiddenBox ("we", "our", or "the App") is an offline-first Android photo and video gallery paired with an encrypted private vault. Your privacy is the core foundation of our design.
+
+1. INFORMATION WE DO NOT COLLECT
+• Private Media: We never upload, access, view, or transmit your photos, videos, audio files, or documents to any external server. All media remains locally on your device.
+• PINs & Encryption Keys: Your 6-digit PIN, decoy PIN, and AES-256-GCM encryption keys are never stored in plaintext and are never transmitted off your device. Key derivation (Argon2id) and key wrapping (Android Keystore) happen strictly on your device.
+• No Cloud Backups: Android Auto Backup is disabled (allowBackup="false") so your local vault database is not copied to external cloud storage.
+
+2. PERMISSIONS WE REQUEST & WHY
+• Photos & Videos (READ_MEDIA_IMAGES, READ_MEDIA_VIDEO, READ_MEDIA_VISUAL_USER_SELECTED):
+  Required for core functionality—browsing your device gallery and importing selected media into your encrypted private vault.
+• Camera (CAMERA — Optional / Opt-In):
+  Used ONLY if you explicitly enable "Intruder Selfie Capture" in Security Logs. When enabled, the App captures a front-camera photo after repeated failed PIN attempts and stores it locally on your device. We never upload or share these photos.
+• Biometrics (USE_BIOMETRIC — Optional):
+  Used only if you enable fingerprint or face unlock for your Private Vault. Biometric authentication is handled by the Android operating system; we never access or store your biometric data.
+• Notifications (POST_NOTIFICATIONS — Optional):
+  Used only for optional user-requested notifications.
+• Set Wallpaper (SET_WALLPAPER):
+  Used only when you choose "Set as Wallpaper" on a photo in the gallery viewer.
+
+3. THIRD-PARTY SERVICES
+While your private vault operates completely offline, the App may use the following Google services on non-sensitive screens:
+• Google Play Billing: Used to process optional "HiddenBox Pro" subscriptions or lifetime purchases. Payment details are handled by Google Play.
+• Google Mobile Ads (AdMob): Used to display ads on non-sensitive gallery screens for free users (never shown on PIN, vault, or private media screens). AdMob may collect device identifiers or usage data in accordance with Google's Privacy Policy.
+• Firebase Remote Config: Used to fetch non-sensitive feature flags and configuration defaults. No personal media, PINs, or vault metadata are ever sent to Firebase.
+
+For more information on how Google handles data, please review Google's Privacy Policy: https://policies.google.com/privacy
+
+4. DATA RETENTION & DELETION
+• Vault Trash: Soft-deleted vault items remain in your local Trash for 30 days before automatic permanent deletion, or until you empty Trash manually.
+• Uninstalling the App: All encrypted vault files, thumbnails, and local databases are stored in app-private storage and are permanently deleted when you uninstall the App (unless you previously exported a local .hiddenbox backup).
+
+5. CHILDREN'S PRIVACY
+Gallery Vault: HiddenBox is not intended for children under the age of 13, and we do not knowingly collect personal information from children.
+
+6. CHANGES TO THIS PRIVACY POLICY
+We may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated effective date.
+
+7. CONTACT US
+If you have any questions about this Privacy Policy, please contact us at:
+Email: [YOUR_SUPPORT_EMAIL@example.com]
+Developer: [YOUR_DEVELOPER_OR_COMPANY_NAME]

@@ -1,0 +1,63 @@
+================================================================================
+APPLE APP STORE CONNECT LISTING — GALLERY VAULT: HIDDENBOX
+================================================================================
+
+APP NAME (Max 30 chars):
+Gallery Vault: HiddenBox
+
+SUBTITLE (Max 30 chars):
+Private Photo & Video Locker
+
+BUNDLE ID:
+com.hiddenbox.galleryvault
+
+PRIMARY CATEGORY:
+Photo & Video (Secondary: Utilities)
+
+PROMOTIONAL TEXT (Max 170 chars):
+Hide sensitive photos, videos, and documents behind AES-256-GCM encryption, Face ID, Calculator Disguise, and Decoy Vault—100% offline on your iPhone.
+
+KEYWORDS (Max 100 chars):
+photo vault,hide photos,private gallery,secret folder,calculator vault,aes 256,lock videos,hiddenbox
+
+DESCRIPTION (Max 4000 chars):
+Gallery Vault: HiddenBox combines a sleek, fast iPhone photo and video gallery with a true zero-knowledge AES-256-GCM encrypted private vault.
+
+Keep your everyday memories organized while locking sensitive photos, videos, and private documents behind hardware-backed encryption and Face ID.
+
+KEY FEATURES
+• Smart Photo & Video Gallery: Browse your iPhone photo library with instant search, sorting, grid/list views, albums, favorites, full-screen photo viewer, and built-in video player.
+• AES-256-GCM Encrypted Vault: Every hidden photo, video, document, and thumbnail is encrypted with a unique random 96-bit nonce and authenticated with AES-256-GCM.
+• Argon2id & Secure Enclave: Your 6-digit PIN derives an encryption key via Argon2id with a random 128-bit salt, with Face ID / Touch ID unlock backed by hardware secure storage.
+• Zero Backdoors: No plaintext PINs or keys are ever stored or uploaded. Losing your PIN makes encrypted media unrecoverable.
+• Calculator Disguise & Decoy Vault: Disguise your vault behind a working calculator—enter your secret PIN + "=" to unlock, or set a separate Decoy PIN for plausible deniability.
+• Privacy Screen Shield & Auto-Lock: Automatically blurs app switcher previews and locks your vault immediately when switching apps, with progressive lockout after failed PIN attempts.
+• Opt-In Intruder Detection: Optionally capture a front-camera photo after repeated failed PIN attempts (requires explicit opt-in and Camera permission).
+• 30-Day Vault Trash: Soft-deleted vault items stay recoverable for 30 days before permanent deletion.
+• Local Encrypted Backup (.hiddenbox): Export and restore your vault locally as a passphrase-encrypted archive.
+
+SUBSCRIPTIONS & IN-APP PURCHASES (APP STORE CONNECT)
+1. HiddenBox Pro Monthly (Auto-Renewable Subscription)
+   • Product ID: hiddenbox_pro_monthly
+   • Trial: 3-Day Free Trial (configured in App Store Connect Introductory Offer)
+   • Features: Unlimited vault storage, Calculator Disguise, Decoy Vault, Intruder Detection, Encrypted Backup, and Zero Ads.
+2. HiddenBox Pro Lifetime (Non-Consumable In-App Purchase)
+   • Product ID: hiddenbox_pro_lifetime
+   • One-time payment for permanent Pro access across your Apple ID.
+
+PRIVACY & DATA SAFETY (APP NUTRITION LABELS)
+• Private Photos, Videos, Documents & PINs: Stored 100% locally on-device. Never collected, uploaded, or shared.
+• Third-Party SDKs (AdMob / Firebase Remote Config): May collect Device ID / Advertising Data and Crash/Performance Diagnostics on free-tier non-sensitive gallery screens only.
+• Privacy Policy URL: https://sites.google.com/view/[YOUR_GOOGLE_SITE_SLUG]/privacy-policy
+• Support URL: https://sites.google.com/view/[YOUR_GOOGLE_SITE_SLUG]/support
+
+APP REVIEW NOTES & MACOS BUILD CHECKLIST
+1. On macOS before archiving in Xcode:
+   • Add your Firebase `GoogleService-Info.plist` to `ios/Runner/` (if using Firebase Remote Config).
+   • In Xcode -> Runner -> Signing & Capabilities, add `In-App Purchase` capability and configure your Apple Developer Team.
+   • Replace the test `GADApplicationIdentifier` in `ios/Runner/Info.plist` with your production iOS AdMob App ID.
+2. Export Compliance:
+   • HiddenBox uses AES-256-GCM local file encryption. In App Store Connect Export Compliance, declare standard encryption (or provide French/US encryption self-classification report if prompted).
+3. Demo Instructions for App Review:
+   • Complete onboarding -> dismiss or test StoreKit Sandbox Paywall -> open Vault tab -> create a 6-digit PIN -> tap "Hide Files" to encrypt photos/videos locally.
+================================================================================

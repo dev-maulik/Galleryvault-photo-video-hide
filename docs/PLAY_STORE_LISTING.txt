@@ -1,0 +1,54 @@
+================================================================================
+GOOGLE PLAY STORE LISTING — GALLERY VAULT: HIDDENBOX
+================================================================================
+
+APP NAME (Max 30 chars):
+Gallery Vault: HiddenBox
+
+SHORT DESCRIPTION (Max 80 chars):
+Fast photo & video gallery with an AES-256-GCM encrypted private vault.
+
+FULL DESCRIPTION (Max 4000 chars):
+Gallery Vault: HiddenBox combines a modern, fast Android photo and video gallery with a true zero-knowledge AES-256-GCM encrypted private vault.
+
+Keep your everyday memories organized in a clean Material 3 gallery while locking sensitive photos, videos, and private documents behind hardware-backed encryption.
+
+KEY FEATURES
+• Smart Device Gallery: Browse all device photos and videos with instant search, sorting, grid/list views, albums, favourites, full-screen photo viewer, and built-in video player.
+• AES-256-GCM Encrypted Vault: Every hidden photo, video, document, and thumbnail is encrypted with a unique random 96-bit nonce and authenticated with AES-256-GCM.
+• Argon2id & Android Keystore: Your 6-digit PIN derives a Key Encryption Key via Argon2id with a random 128-bit salt, and Data Encryption Keys are protected by Android Keystore.
+• Zero Backdoors: No plaintext PINs or keys are ever stored or uploaded. Losing your PIN makes encrypted media unrecoverable.
+• Calculator Disguise & Decoy Vault: Disguise the vault behind a working calculator—enter your secret PIN + "=" to unlock, or use a separate Decoy PIN for plausible deniability.
+• App Icon Disguise: Switch the launcher label/icon to Calculator, Notes, Weather, Calendar, or Files.
+• Screen & Auto-Lock Protection: FLAG_SECURE blocks screenshots and recent-app previews on sensitive screens, with automatic locking on backgrounding and progressive lockout after failed attempts.
+• Opt-In Intruder Detection: Optionally capture a front-camera photo after repeated failed PIN attempts (requires explicit user opt-in and Camera permission).
+• 30-Day Vault Trash: Soft-deleted vault items stay recoverable for 30 days before permanent deletion.
+• Local Encrypted Backup (.hiddenbox): Export and restore your vault locally as a passphrase-encrypted archive.
+
+PRIVACY & DATA SAFETY
+• Offline-First: All photos, videos, documents, and encryption keys stay on your device.
+• No Cloud Uploads: We never upload your private media, PINs, or encryption keys.
+• Android Auto Backup Disabled: allowBackup="false" prevents Android cloud backup from copying local vault databases.
+
+CATEGORY:
+Photography (or Tools)
+
+TAGS / KEYWORDS:
+photo vault, gallery vault, hide photos, hide videos, encrypted vault, calculator vault, private gallery, secret folder, app lock, aes 256
+
+================================================================================
+PLAY STORE PERMISSION JUSTIFICATIONS (FOR PLAY CONSOLE DECLARATIONS)
+================================================================================
+1. READ_MEDIA_IMAGES / READ_MEDIA_VIDEO / READ_MEDIA_VISUAL_USER_SELECTED:
+   Core app functionality — required to browse device photos/videos in the Gallery tab and import selected media into the encrypted vault.
+2. CAMERA (Optional / Opt-in):
+   Used ONLY when the user explicitly enables "Intruder Selfie Capture" in Security Logs to take a front-camera photo after 3 failed PIN attempts.
+3. USE_BIOMETRIC:
+   Optional fingerprint/face unlock for the Private Vault.
+4. POST_NOTIFICATIONS (Optional):
+   Optional user-requested notifications.
+5. SET_WALLPAPER:
+   Allows setting a device gallery photo as wallpaper from the Photo Viewer.
+6. INTERNET / ACCESS_NETWORK_STATE / com.android.vending.BILLING:
+   Used for optional Firebase Remote Config, Google Mobile Ads (non-sensitive screens only), and Google Play Billing (HiddenBox Pro).
+================================================================================
