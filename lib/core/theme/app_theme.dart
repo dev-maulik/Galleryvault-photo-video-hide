@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
@@ -125,7 +126,12 @@ abstract final class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: textTheme.titleLarge,
+        toolbarHeight: Platform.isIOS ? 62 : kToolbarHeight,
+        titleTextStyle: textTheme.titleLarge?.copyWith(
+          fontSize: Platform.isIOS ? 26 : 22,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.4,
+        ),
       ),
       cardTheme: CardThemeData(
         color: cardBg,
@@ -143,15 +149,21 @@ abstract final class AppTheme {
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return IconThemeData(color: colorScheme.primary, size: 24);
+            return IconThemeData(
+              color: colorScheme.primary,
+              size: Platform.isIOS ? 26 : 24,
+            );
           }
-          return IconThemeData(color: textSecondary, size: 22);
+          return IconThemeData(
+            color: textSecondary,
+            size: Platform.isIOS ? 24 : 22,
+          );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return TextStyle(
-            fontSize: 11.5,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            fontSize: Platform.isIOS ? 13 : 12,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             color: isSelected ? colorScheme.primary : textSecondary,
           );
         }),
